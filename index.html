@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #8B4513;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background-color: #D2691E;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 480px;
+            height: 480px;
+            border: 10px solid #654321;
+            background-color: #8B4513;
+        }
+        
+        .square {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 48px;
+            cursor: pointer;
+        }
+        
+        .light {
+            background-color: #F0D9B5;
+        }
+        
+        .dark {
+            background-color: #B58863;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .control-btn {
+            background-color: #654321;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .info-item {
+            background-color: #654321;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="chess-board" id="chessBoard"></div>
+        <div class="controls">
+            <button class="control-btn">←</button>
+            <button class="control-btn">→</button>
+        </div>
+        <div class="info-panel">
+            <div class="info-item">⚙</div>
+            <div class="info-item">📍</div>
+        </div>
+    </div>
+
+    <script>
+        const chessBoard = document.getElementById('chessBoard');
+        const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        const ranks = [8, 7, 6, 5, 4, 3, 2, 1];
+        
+        // Initial chess piece setup
+        const initialPosition = {
+            'a8': '♜', 'b8': '♞', 'c8': '♝', 'd8': '♛', 'e8': '♚', 'f8': '♝', 'g8': '♞', 'h8': '♜',
+            'a7': '♟', 'b7': '♟', 'c7': '♟', 'd7': '♟', 'e7': '♟', 'f7': '♟', 'g7': '♟', 'h7': '♟',
+            'a2': '♙', 'b2': '♙', 'c2': '♙', 'd2': '♙', 'e2': '♙', 'f2': '♙', 'g2': '♙', 'h2': '♙',
+            'a1': '♖', 'b1': '♘', 'c1': '♗', 'd1': '♕', 'e1': '♔', 'f1': '♗', 'g1': '♘', 'h1': '♖'
+        };
+        
+        // Create the chess board
+        function createBoard() {
+            for (let rank of ranks) {
+                for (let file of files) {
+                    const square = document.createElement('div');
+                    const squareColor = (files.indexOf(file) + ranks.indexOf(rank)) % 2 === 0 ? 'light' : 'dark';
+                    square.className = `square ${squareColor}`;
+                    square.dataset.square = file + rank;
+                    
+                    // Add chess piece if it exists in initial position
+                    const piece = initialPosition[file + rank];
+                    if (piece) {
+                        square.textContent = piece;
+                    }
+                    
+                    chessBoard.appendChild(square);
+                }
+            }
+        }
+        
+        // Initialize the board
+        createBoard();
+        
+        // Add click event for piece movement (basic functionality)
+        let selectedPiece = null;
+        let selectedSquare = null;
+        
+        chessBoard.addEventListener('click', (e) => {
+            const square = e.target;
+            
+            if (!square.classList.contains('square')) return;
+            
+            if (selectedPiece === null) {
+                // Select a piece
+                if (square.textContent) {
+                    selectedPiece = square.textContent;
+                    selectedSquare = square;
+                    square.style.backgroundColor = '#7FFF00';
+                }
+            } else {
+                // Move the piece
+                if (square !== selectedSquare) {
+                    square.textContent = selectedPiece;
+                    selectedSquare.textContent = '';
+                    selectedSquare.style.backgroundColor = '';
+                }
+                selectedPiece = null;
+                selectedSquare = null;
+            }
+        });
+    </script>
+</body>
+</html>
